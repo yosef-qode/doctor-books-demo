@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>مكتبة د. أحمد | نموذج تجريبي</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body oncontextmenu="return false" ondragstart="return false" oncopy="return false" oncut="return false" onselectstart="return false">
+<div id="demo-banner">نموذج تجريبي: كل البيانات والدفع شكلي فقط</div>
+
+<header class="top">
+  <div class="brand"><span class="logo">م</span><div><b>مكتبة د. أحمد</b><small>كتب كلية الطب</small></div></div>
+  <div id="who" class="who hidden"></div>
+</header>
+
+<main>
+  <!-- Login -->
+  <section id="v-login" class="view">
+    <div class="card narrow">
+      <h1>تسجيل الدخول</h1>
+      <p class="muted">اسمك ورقمك هيظهروا كعلامة مائية على كل صفحة تقراها.</p>
+      <label>الاسم<input id="in-name" value="محمد علي" autocomplete="off"></label>
+      <label>رقم الموبايل<input id="in-phone" value="01012345678" inputmode="numeric" autocomplete="off"></label>
+      <button class="btn" id="btn-login">دخول</button>
+    </div>
+  </section>
+
+  <!-- Store -->
+  <section id="v-store" class="view hidden">
+    <h1>الكتب المتاحة</h1>
+    <div class="grid" id="store-grid"></div>
+    <h2>مكتبتي</h2>
+    <div class="grid" id="lib-grid"><p class="muted" id="lib-empty">لسه ماشتريتش أي كتاب.</p></div>
+  </section>
+
+  <!-- Reader -->
+  <section id="v-reader" class="view hidden">
+    <div class="rbar">
+      <button class="btn ghost" id="btn-back">رجوع</button>
+      <b id="r-title"></b>
+      <span id="r-count" class="muted"></span>
+    </div>
+    <div id="stage">
+      <canvas id="page"></canvas>
+      <div id="shield">
+        <div><b>العرض متوقف</b><p id="shield-msg">ارجع للصفحة وحرّك الماوس على الكتاب للمتابعة</p></div>
+      </div>
+    </div>
+    <div class="rnav">
+      <button class="btn" id="btn-next">التالي</button>
+      <button class="btn" id="btn-prev">السابق</button>
+    </div>
+    <ul class="prot" id="prot"></ul>
+  </section>
+</main>
+
+<!-- Fake checkout -->
+<div id="modal" class="hidden">
+  <div class="card narrow">
+    <h2 id="m-title"></h2>
+    <p class="muted">دفع تجريبي: مفيش فلوس بتتسحب.</p>
+    <label>طريقة الدفع
+      <select><option>فودافون كاش (تجريبي)</option><option>فيزا (تجريبي)</option><option>فوري (تجريبي)</option></select>
+    </label>
+    <div class="total">الإجمالي: <b id="m-price"></b> جنيه</div>
+    <button class="btn" id="m-pay">ادفع (تجريبي)</button>
+    <button class="btn ghost" id="m-cancel">إلغاء</button>
+  </div>
+</div>
+
+<div id="print-block">الطباعة غير متاحة</div>
+<script src="app.js"></script>
+</body>
+</html>
