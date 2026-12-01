@@ -3,7 +3,7 @@
 var $=function(i){return document.getElementById(i)};
 var BOOKS=[
  {id:1,t:'أساسيات الفسيولوجي',a:'د. أحمد',p:180,c:'linear-gradient(135deg,#0b6e6e,#0f9a8e)'},
- {id:2,t:'ملخص الكيمياء الحيوية',a:'د. أحمد',p:150,c:'linear-gradient(135deg,#6a3d9a,#9b6bd1)'},
+ {id:2,t:'ملخص الكيمياء الحيوية',a:'د. أحمد',p:150,c:'linear-gradient(135deg,#8a4b1f,#c27a3e)'},
  {id:3,t:'مذكرة التشريح العملي',a:'د. أحمد',p:220,c:'linear-gradient(135deg,#b5502b,#e08a4f)'}
 ];
 var LESSON=[
