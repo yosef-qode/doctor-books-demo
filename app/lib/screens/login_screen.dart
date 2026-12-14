@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../state/demo_state.dart';
-import '../theme/app_theme.dart';
 import '../widgets/states.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -59,15 +58,12 @@ class _LoginScreenState extends State<LoginScreen> {
                         width: 76,
                         height: 76,
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: <Color>[AppTheme.seed, AppTheme.accent],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
+                          color: theme.colorScheme.primaryContainer,
                           borderRadius: BorderRadius.circular(24),
                         ),
-                        child: const Icon(Icons.play_circle_fill_rounded,
-                            color: Colors.white, size: 40),
+                        child: Icon(Icons.play_circle_fill_rounded,
+                            color: theme.colorScheme.onPrimaryContainer,
+                            size: 40),
                       ),
                     ),
                     const SizedBox(height: 22),

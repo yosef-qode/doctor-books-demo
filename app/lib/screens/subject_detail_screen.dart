@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/mock_data.dart';
+import '../theme/app_theme.dart';
 import '../widgets/states.dart';
 
 class SubjectDetailScreen extends StatelessWidget {
@@ -40,14 +41,7 @@ class SubjectDetailScreen extends StatelessWidget {
             flexibleSpace: FlexibleSpaceBar(
               background: Container(
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: <Color>[
-                      subject.color.withOpacity(0.85),
-                      subject.color.withOpacity(0.35),
-                    ],
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
-                  ),
+                  color: AppTheme.tonal(context, subject.color, strength: 1.5),
                 ),
                 child: SafeArea(
                   child: Padding(
@@ -56,25 +50,14 @@ class SubjectDetailScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: <Widget>[
-                        Icon(subject.icon, color: Colors.white, size: 34),
+                        Icon(subject.icon, color: subject.color, size: 30),
                         const SizedBox(height: 10),
-                        Text(
-                          subject.title,
-                          style: const TextStyle(
-                            fontFamily: 'Cairo',
-                            fontWeight: FontWeight.w700,
-                            fontSize: 24,
-                            color: Colors.white,
-                          ),
-                        ),
+                        Text(subject.title, style: theme.textTheme.displaySmall),
                         const SizedBox(height: 2),
                         Text(
                           subject.teacher,
-                          style: const TextStyle(
-                            fontFamily: 'Cairo',
-                            fontSize: 13,
-                            color: Colors.white70,
-                          ),
+                          style:
+                              theme.textTheme.bodyMedium?.copyWith(fontSize: 13),
                         ),
                       ],
                     ),
@@ -229,32 +212,23 @@ class _LessonTile extends StatelessWidget {
           decoration: BoxDecoration(
             color: theme.cardTheme.color,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: theme.dividerTheme.color ?? Colors.black12),
           ),
           child: Row(
             children: <Widget>[
-              Container(
-                width: 40,
-                height: 40,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: done
-                      ? subject.color.withOpacity(0.16)
-                      : theme.colorScheme.primary.withOpacity(0.10),
-                  borderRadius: BorderRadius.circular(12),
-                ),
+              SizedBox(
+                width: 26,
                 child: done
-                    ? Icon(Icons.check_rounded, size: 20, color: subject.color)
+                    ? Icon(Icons.check_rounded, size: 18, color: subject.color)
                     : Text(
                         '${index + 1}',
-                        style: TextStyle(
-                          fontFamily: 'Cairo',
-                          fontWeight: FontWeight.w700,
-                          color: theme.colorScheme.primary,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontSize: 13,
+                          color: theme.colorScheme.onSurface.withOpacity(0.45),
                         ),
                       ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

@@ -9,6 +9,17 @@ class AppTheme {
   static const double radius = 20;
   static const double gap = 16;
 
+  /// Flat tint of an accent colour over the card surface. No gradients.
+  static Color tonal(BuildContext context, Color base, {double strength = 1}) {
+    final ThemeData t = Theme.of(context);
+    final bool isDark = t.brightness == Brightness.dark;
+    final Color card = t.cardTheme.color ?? t.colorScheme.surface;
+    return Color.alphaBlend(
+      base.withOpacity((isDark ? 0.16 : 0.10) * strength),
+      card,
+    );
+  }
+
   static ThemeData light() => _build(Brightness.light);
   static ThemeData dark() => _build(Brightness.dark);
 
@@ -81,7 +92,6 @@ class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radius),
-          side: BorderSide(color: line),
         ),
       ),
       dividerTheme: DividerThemeData(color: line, thickness: 1, space: 1),

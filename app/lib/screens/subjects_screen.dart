@@ -119,14 +119,13 @@ class SubjectCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: theme.cardTheme.color,
           borderRadius: BorderRadius.circular(AppTheme.radius),
-          border: Border.all(color: theme.dividerTheme.color ?? Colors.black12),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Row(
               children: <Widget>[
-                TintedIcon(icon: subject.icon, color: subject.color, size: 48),
+                Icon(subject.icon, color: subject.color, size: 26),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

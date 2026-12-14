@@ -12,6 +12,9 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final Student student = DemoState.instance.student;
+    final List<Subject> inProgress = DemoState.instance.subjects
+        .where((Subject s) => s.progress > 0 && s.progress < 1)
+        .toList();
 
     return StatusGate(
       emptyTitle: 'لسه مش مشترك في أي مادة',
@@ -19,115 +22,139 @@ class HomeScreen extends StatelessWidget {
       emptyActionLabel: 'روح للمواد',
       onEmptyAction: () => Navigator.of(context).pushReplacementNamed('/subjects'),
       builder: (BuildContext context) => SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                Container(
-                  width: 46,
-                  height: 46,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withOpacity(0.16),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Text(
-                    student.initials,
-                    style: TextStyle(
-                      fontFamily: 'Cairo',
-                      fontWeight: FontWeight.w700,
-                      fontSize: 18,
-                      color: theme.colorScheme.primary,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+        child: CustomScrollView(
+          slivers: <Widget>[
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate(<Widget>[
+                  Row(
                     children: <Widget>[
-                      Text('أهلاً، ${student.name.split(' ').first}',
-                          style: theme.textTheme.titleMedium),
-                      Text('كمّل من حيث ما وقفت',
-                          style: theme.textTheme.bodyMedium
-                              ?.copyWith(fontSize: 12.5)),
+                      Container(
+                        width: 46,
+                        height: 46,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primaryContainer,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text(
+                          student.initials,
+                          style: TextStyle(
+                            fontFamily: 'Cairo',
+                            fontWeight: FontWeight.w700,
+                            fontSize: 18,
+                            color: theme.colorScheme.onPrimaryContainer,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text('أهلاً، ${student.name.split(' ').first}',
+                                style: theme.textTheme.titleMedium),
+                            Text('كمّل من حيث ما وقفت',
+                                style: theme.textTheme.bodyMedium
+                                    ?.copyWith(fontSize: 12.5)),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () =>
+                            ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('مفيش إشعارات جديدة.')),
+                        ),
+                        icon: const Icon(Icons.notifications_none_rounded),
+                      ),
                     ],
                   ),
-                ),
-                IconButton(
-                  onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('مفيش إشعارات جديدة.')),
+                  const SizedBox(height: 20),
+                  _ContinueCard(subject: DemoState.instance.subjects.first),
+                  const SizedBox(height: 18),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: _StatBox(
+                          value: '${student.streakDays}',
+                          label: 'أيام متواصلة',
+                          icon: Icons.local_fire_department_outlined,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _StatBox(
+                          value: student.totalHours.toStringAsFixed(1),
+                          label: 'ساعة مشاهدة',
+                          icon: Icons.schedule_outlined,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _StatBox(
+                          value: '${DemoState.instance.subjects.length}',
+                          label: 'مواد مشترك فيها',
+                          icon: Icons.menu_book_outlined,
+                        ),
+                      ),
+                    ],
                   ),
-                  icon: const Icon(Icons.notifications_none_rounded),
-                ),
-              ],
+                  const SizedBox(height: 26),
+                  SectionHeader(
+                    title: 'موادك',
+                    actionLabel: 'عرض الكل',
+                    onAction: () =>
+                        Navigator.of(context).pushReplacementNamed('/subjects'),
+                  ),
+                  SizedBox(
+                    height: 200,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: DemoState.instance.subjects.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 12),
+                      itemBuilder: (BuildContext context, int index) {
+                        final Subject subject =
+                            DemoState.instance.subjects[index];
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: _SubjectMiniCard(subject: subject),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 26),
+                  SectionHeader(
+                    title: 'محاضرات لسه مخلصتهاش',
+                    actionLabel: 'كل المحاضرات',
+                    onAction: () =>
+                        Navigator.of(context).pushReplacementNamed('/subjects'),
+                  ),
+                ]),
+              ),
             ),
-            const SizedBox(height: 20),
-            _ContinueCard(subject: DemoState.instance.subjects.first),
-            const SizedBox(height: 18),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: _StatBox(
-                    value: '${student.streakDays}',
-                    label: 'أيام متواصلة',
-                    icon: Icons.local_fire_department_outlined,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _StatBox(
-                    value: student.totalHours.toStringAsFixed(1),
-                    label: 'ساعة مشاهدة',
-                    icon: Icons.schedule_outlined,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _StatBox(
-                    value: '${DemoState.instance.subjects.length}',
-                    label: 'مواد مشترك فيها',
-                    icon: Icons.menu_book_outlined,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 26),
-            SectionHeader(
-              title: 'موادك',
-              actionLabel: 'عرض الكل',
-              onAction: () => Navigator.of(context).pushReplacementNamed('/subjects'),
-            ),
-            SizedBox(
-              height: 200,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: DemoState.instance.subjects.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 12),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              sliver: SliverList.builder(
+                itemCount: inProgress.length,
                 itemBuilder: (BuildContext context, int index) {
-                  final Subject subject = DemoState.instance.subjects[index];
+                  final Subject subject = inProgress[index];
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
-                    child: _SubjectMiniCard(subject: subject),
+                    child: _LessonRow(
+                        subject: subject, lesson: subject.nextLesson),
                   );
                 },
               ),
             ),
-            const SizedBox(height: 26),
-            SectionHeader(
-              title: 'محاضرات لسه مخلصتهاش',
-              actionLabel: 'كل المحاضرات',
-              onAction: () => Navigator.of(context).pushReplacementNamed('/subjects'),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate(<Widget>[
+                  _SubscriptionBanner(student: student),
+                ]),
+              ),
             ),
-            ...DemoState.instance.subjects
-                .where((Subject s) => s.progress > 0 && s.progress < 1)
-                .map((Subject s) => Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: _LessonRow(subject: s, lesson: s.nextLesson),
-                    )),
-            const SizedBox(height: 8),
-            _SubscriptionBanner(student: student),
           ],
         ),
       ),
@@ -142,84 +169,49 @@ class _ContinueCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
     final Lesson lesson = subject.nextLesson;
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
+        color: AppTheme.tonal(context, subject.color),
         borderRadius: BorderRadius.circular(AppTheme.radius),
-        gradient: LinearGradient(
-          colors: <Color>[subject.color, subject.color.withOpacity(0.62)],
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
             children: <Widget>[
-              const Pill(
+              Pill(
                 label: 'أكمل من حيث وقفت',
                 icon: Icons.play_circle_outline,
-                color: Colors.white,
+                color: subject.color,
               ),
               const Spacer(),
               Text('${(subject.progress * 100).round()}%',
-                  style: const TextStyle(
-                    fontFamily: 'Cairo',
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                    fontSize: 13,
-                  )),
+                  style: theme.textTheme.titleMedium?.copyWith(fontSize: 13)),
             ],
           ),
           const SizedBox(height: 14),
-          Text(
-            lesson.title,
-            style: const TextStyle(
-              fontFamily: 'Cairo',
-              fontWeight: FontWeight.w700,
-              fontSize: 19,
-              color: Colors.white,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '${subject.title} • ${lesson.minutes} دقيقة',
-            style: const TextStyle(
-              fontFamily: 'Cairo',
-              fontSize: 12.5,
-              color: Colors.white70,
-            ),
-          ),
-          const SizedBox(height: 16),
+          Text(lesson.title, style: theme.textTheme.titleLarge),
+          const SizedBox(height: 2),
+          Text('${subject.title} • ${lesson.minutes} دقيقة',
+              style: theme.textTheme.bodyMedium?.copyWith(fontSize: 12.5)),
+          const SizedBox(height: 14),
           ClipRRect(
             borderRadius: BorderRadius.circular(20),
             child: LinearProgressIndicator(
               value: subject.progress,
               minHeight: 6,
-              backgroundColor: Colors.white24,
-              color: Colors.white,
+              color: subject.color,
             ),
           ),
           const SizedBox(height: 16),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: subject.color,
-                    minimumSize: const Size.fromHeight(46),
-                  ),
-                  onPressed: () => Navigator.of(context)
-                      .pushNamed('/player/${lesson.id}'),
-                  icon: const Icon(Icons.play_arrow_rounded, size: 20),
-                  label: const Text('كمّل المحاضرة'),
-                ),
-              ),
-            ],
+          FilledButton.icon(
+            onPressed: () =>
+                Navigator.of(context).pushNamed('/player/${lesson.id}'),
+            icon: const Icon(Icons.play_arrow_rounded, size: 20),
+            label: const Text('كمّل المحاضرة'),
           ),
         ],
       ),
@@ -246,7 +238,6 @@ class _StatBox extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.cardTheme.color,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: theme.dividerTheme.color ?? Colors.black12),
       ),
       child: Column(
         children: <Widget>[
@@ -281,14 +272,13 @@ class _SubjectMiniCard extends StatelessWidget {
         width: 210,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: subject.color.withOpacity(0.12),
+          color: AppTheme.tonal(context, subject.color),
           borderRadius: BorderRadius.circular(AppTheme.radius),
-          border: Border.all(color: subject.color.withOpacity(0.35)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            TintedIcon(icon: subject.icon, color: subject.color),
+            Icon(subject.icon, size: 22, color: subject.color),
             const Spacer(),
             Text(subject.title,
                 maxLines: 1,
@@ -332,11 +322,10 @@ class _LessonRow extends StatelessWidget {
         decoration: BoxDecoration(
           color: theme.cardTheme.color,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: theme.dividerTheme.color ?? Colors.black12),
         ),
         child: Row(
           children: <Widget>[
-            TintedIcon(icon: subject.icon, color: subject.color, size: 42),
+            SubjectBar(color: subject.color),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -352,7 +341,9 @@ class _LessonRow extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.play_circle_fill_rounded, size: 28),
+            const SizedBox(width: 8),
+            Icon(Icons.play_circle_fill_rounded,
+                size: 26, color: theme.colorScheme.primary),
           ],
         ),
       ),
@@ -374,9 +365,8 @@ class _SubscriptionBanner extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: theme.colorScheme.primary.withOpacity(0.10),
+          color: AppTheme.tonal(context, theme.colorScheme.primary),
           borderRadius: BorderRadius.circular(AppTheme.radius),
-          border: Border.all(color: theme.colorScheme.primary.withOpacity(0.28)),
         ),
         child: Row(
           children: <Widget>[

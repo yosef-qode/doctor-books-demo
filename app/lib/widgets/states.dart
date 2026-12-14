@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../state/demo_state.dart';
-import '../theme/app_theme.dart';
 
 /// Spinner shown while the fake data loads.
 class LoadingView extends StatelessWidget {
@@ -245,29 +244,22 @@ class SectionHeader extends StatelessWidget {
   }
 }
 
-/// Rounded square holding an icon, tinted with the subject colour.
-class TintedIcon extends StatelessWidget {
-  const TintedIcon({
-    super.key,
-    required this.icon,
-    required this.color,
-    this.size = 44,
-  });
+/// Flat colour rule used to mark a subject inside a row or a card header.
+class SubjectBar extends StatelessWidget {
+  const SubjectBar({super.key, required this.color, this.height = 34});
 
-  final IconData icon;
   final Color color;
-  final double size;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: size,
-      height: size,
+      width: 4,
+      height: height,
       decoration: BoxDecoration(
-        color: color.withOpacity(0.16),
-        borderRadius: BorderRadius.circular(AppTheme.radius * 0.6),
+        color: color,
+        borderRadius: BorderRadius.circular(2),
       ),
-      child: Icon(icon, color: color, size: size * 0.5),
     );
   }
 }

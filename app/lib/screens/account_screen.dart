@@ -33,20 +33,16 @@ class AccountScreen extends StatelessWidget {
                   height: 58,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: <Color>[AppTheme.seed, AppTheme.accent],
-                      begin: Alignment.topRight,
-                      end: Alignment.bottomLeft,
-                    ),
+                    color: theme.colorScheme.primaryContainer,
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: Text(
                     student.initials,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Cairo',
                       fontWeight: FontWeight.w700,
                       fontSize: 22,
-                      color: Colors.white,
+                      color: theme.colorScheme.onPrimaryContainer,
                     ),
                   ),
                 ),
@@ -238,7 +234,6 @@ class _Tile extends StatelessWidget {
           decoration: BoxDecoration(
             color: theme.cardTheme.color,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: theme.dividerTheme.color ?? Colors.black12),
           ),
           child: Row(
             children: <Widget>[
