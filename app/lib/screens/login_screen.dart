@@ -107,6 +107,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         hintText: '••••••••',
                         prefixIcon: const Icon(Icons.lock_outline, size: 20),
                         suffixIcon: IconButton(
+                          tooltip: _obscure ? 'إظهار كلمة السر' : 'إخفاء كلمة السر',
                           onPressed: () => setState(() => _obscure = !_obscure),
                           icon: Icon(
                             _obscure

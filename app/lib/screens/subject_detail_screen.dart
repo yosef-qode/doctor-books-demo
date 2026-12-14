@@ -35,6 +35,7 @@ class SubjectDetailScreen extends StatelessWidget {
             expandedHeight: 220,
             backgroundColor: theme.scaffoldBackgroundColor,
             leading: IconButton(
+              tooltip: 'رجوع',
               icon: const Icon(Icons.arrow_back_rounded),
               onPressed: () => Navigator.of(context).maybePop(),
             ),
@@ -52,7 +53,10 @@ class SubjectDetailScreen extends StatelessWidget {
                       children: <Widget>[
                         Icon(subject.icon, color: subject.color, size: 30),
                         const SizedBox(height: 10),
-                        Text(subject.title, style: theme.textTheme.displaySmall),
+                        Semantics(
+                            header: true,
+                            child: Text(subject.title,
+                                style: theme.textTheme.displaySmall)),
                         const SizedBox(height: 2),
                         Text(
                           subject.teacher,
@@ -130,7 +134,8 @@ class SubjectDetailScreen extends StatelessWidget {
                     onPressed: () =>
                         Navigator.of(context).pushNamed('/subscription'),
                     icon: const Icon(Icons.workspace_premium_outlined, size: 20),
-                    label: const Text('افتح المادة بالاشتراك'),
+                    label: const Text('افتح المادة بالاشتراك',
+                        maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
                 ],
               ]),

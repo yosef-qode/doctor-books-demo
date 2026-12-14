@@ -193,13 +193,17 @@ class Pill extends StatelessWidget {
             Icon(icon, size: 14, color: tint),
             const SizedBox(width: 5),
           ],
-          Text(
-            label,
-            style: TextStyle(
-              fontFamily: 'Cairo',
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-              color: tint,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: 'Cairo',
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: tint,
+              ),
             ),
           ),
         ],

@@ -70,6 +70,7 @@ class _PlayerScreenState extends State<PlayerScreen>
             onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('التحميل للمشاهدة أوفلاين هيتضاف بعدين.')),
             ),
+            tooltip: 'تحميل المحاضرة',
             icon: const Icon(Icons.download_outlined),
           ),
         ],
@@ -84,7 +85,7 @@ class _PlayerScreenState extends State<PlayerScreen>
                   borderRadius: BorderRadius.circular(18),
                   child: AspectRatio(
                     aspectRatio: 16 / 9,
-                    child: GestureDetector(
+                    child: Semantics(button: true, label: 'تشغيل أو إيقاف المحاضرة', child: GestureDetector(
                       onTap: _toggle,
                       child: Stack(
                         fit: StackFit.expand,
@@ -195,16 +196,21 @@ class _PlayerScreenState extends State<PlayerScreen>
                           ),
                         ],
                       ),
-                    ),
+                    ) ),
                   ),
                 ),
                 const SizedBox(height: 16),
+                Text(lesson.title,
+                    style: theme.textTheme.titleLarge?.copyWith(fontSize: 18)),
+                const SizedBox(height: 6),
                 Row(
                   children: <Widget>[
                     Expanded(
-                      child: Text(lesson.title,
-                          style:
-                              theme.textTheme.titleLarge?.copyWith(fontSize: 18)),
+                      child: Text('${subject.teacher} • ${lesson.minutes} دقيقة',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium
+                              ?.copyWith(fontSize: 12.5)),
                     ),
                     const SizedBox(width: 8),
                     Pill(
@@ -214,37 +220,45 @@ class _PlayerScreenState extends State<PlayerScreen>
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
-                Text('${subject.teacher} • ${lesson.minutes} دقيقة',
-                    style: theme.textTheme.bodyMedium?.copyWith(fontSize: 12.5)),
                 const SizedBox(height: 18),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () =>
-                            ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                              content: Text('الملاحظات هتتضاف بعدين.')),
-                        ),
-                        icon: const Icon(Icons.edit_note_rounded, size: 18),
-                        label: const Text('ملاحظاتي'),
+                LayoutBuilder(
+                  builder: (BuildContext context, BoxConstraints c) {
+                    final Widget notes = OutlinedButton.icon(
+                      onPressed: () =>
+                          ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                            content: Text('الملاحظات هتتضاف بعدين.')),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () =>
-                            ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                              content:
-                                  Text('الكويز هيتفتح بعد ما تخلص المحاضرة.')),
-                        ),
-                        icon: const Icon(Icons.quiz_outlined, size: 18),
-                        label: const Text('كويز'),
+                      icon: const Icon(Icons.edit_note_rounded, size: 18),
+                      label: const Text('ملاحظاتي'),
+                    );
+                    final Widget quiz = OutlinedButton.icon(
+                      onPressed: () =>
+                          ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                            content:
+                                Text('الكويز هيتفتح بعد ما تخلص المحاضرة.')),
                       ),
-                    ),
-                  ],
+                      icon: const Icon(Icons.quiz_outlined, size: 18),
+                      label: const Text('كويز'),
+                    );
+                    if (c.maxWidth < 340) {
+                      return Column(
+                        children: <Widget>[
+                          notes,
+                          const SizedBox(height: 10),
+                          quiz,
+                        ],
+                      );
+                    }
+                    return Row(
+                      children: <Widget>[
+                        Expanded(child: notes),
+                        const SizedBox(width: 10),
+                        Expanded(child: quiz),
+                      ],
+                    );
+                  },
                 ),
                 const SizedBox(height: 22),
                 const SectionHeader(title: 'الوصف'),

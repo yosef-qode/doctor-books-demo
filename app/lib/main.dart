@@ -40,7 +40,15 @@ class DemoApp extends StatelessWidget {
           ],
           builder: (BuildContext context, Widget? child) => Directionality(
             textDirection: TextDirection.rtl,
-            child: child ?? const SizedBox.shrink(),
+            child: ColoredBox(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 600),
+                  child: child ?? const SizedBox.shrink(),
+                ),
+              ),
+            ),
           ),
           initialRoute: '/login',
           onGenerateRoute: appRoute,

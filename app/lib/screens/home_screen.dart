@@ -53,11 +53,19 @@ class HomeScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Text('أهلاً، ${student.name.split(' ').first}',
-                                style: theme.textTheme.titleMedium),
-                            Text('كمّل من حيث ما وقفت',
-                                style: theme.textTheme.bodyMedium
-                                    ?.copyWith(fontSize: 12.5)),
+                            Text(
+                              'أهلاً، ${student.name.split(' ').first}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            Text(
+                              'كمّل من حيث ما وقفت',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyMedium
+                                  ?.copyWith(fontSize: 12.5),
+                            ),
                           ],
                         ),
                       ),
@@ -66,6 +74,7 @@ class HomeScreen extends StatelessWidget {
                             ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text('مفيش إشعارات جديدة.')),
                         ),
+                        tooltip: 'الإشعارات',
                         icon: const Icon(Icons.notifications_none_rounded),
                       ),
                     ],
@@ -181,13 +190,16 @@ class _ContinueCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Pill(
-                label: 'أكمل من حيث وقفت',
-                icon: Icons.play_circle_outline,
-                color: subject.color,
+              Flexible(
+                child: Pill(
+                  label: 'أكمل من حيث وقفت',
+                  icon: Icons.play_circle_outline,
+                  color: subject.color,
+                ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Text('${(subject.progress * 100).round()}%',
                   style: theme.textTheme.titleMedium?.copyWith(fontSize: 13)),
             ],
@@ -211,7 +223,8 @@ class _ContinueCard extends StatelessWidget {
             onPressed: () =>
                 Navigator.of(context).pushNamed('/player/${lesson.id}'),
             icon: const Icon(Icons.play_arrow_rounded, size: 20),
-            label: const Text('كمّل المحاضرة'),
+            label: const Text('كمّل المحاضرة',
+                maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         ],
       ),
@@ -265,7 +278,7 @@ class _SubjectMiniCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    return InkWell(
+    return Semantics(button: true, child: InkWell(
       borderRadius: BorderRadius.circular(AppTheme.radius),
       onTap: () => Navigator.of(context).pushNamed('/subjects/${subject.id}'),
       child: Container(
@@ -301,7 +314,7 @@ class _SubjectMiniCard extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ) );
   }
 }
 
@@ -314,7 +327,7 @@ class _LessonRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    return InkWell(
+    return Semantics(button: true, child: InkWell(
       borderRadius: BorderRadius.circular(16),
       onTap: () => Navigator.of(context).pushNamed('/player/${lesson.id}'),
       child: Container(
@@ -347,7 +360,7 @@ class _LessonRow extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ) );
   }
 }
 
@@ -359,7 +372,7 @@ class _SubscriptionBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    return InkWell(
+    return Semantics(button: true, child: InkWell(
       borderRadius: BorderRadius.circular(AppTheme.radius),
       onTap: () => Navigator.of(context).pushNamed('/subscription'),
       child: Container(
@@ -387,6 +400,6 @@ class _SubscriptionBanner extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ) );
   }
 }

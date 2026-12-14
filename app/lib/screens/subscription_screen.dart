@@ -45,6 +45,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
+          tooltip: 'رجوع',
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
@@ -181,7 +182,7 @@ class _PlanCard extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final Color tint = theme.colorScheme.primary;
 
-    return InkWell(
+    return Semantics(button: true, child: InkWell(
       borderRadius: BorderRadius.circular(AppTheme.radius),
       onTap: onTap,
       child: Container(
@@ -196,9 +197,10 @@ class _PlanCard extends StatelessWidget {
             width: selected ? 1.4 : 1,
           ),
         ),
-        child: Row(
-          children: <Widget>[
-            Icon(
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            final bool narrow = constraints.maxWidth < 300;
+            final Widget radio = Icon(
               selected
                   ? Icons.radio_button_checked_rounded
                   : Icons.radio_button_off_rounded,
@@ -206,46 +208,85 @@ class _PlanCard extends StatelessWidget {
                   ? tint
                   : theme.colorScheme.onSurface.withOpacity(0.4),
               size: 22,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
+            );
+            final Widget nameRow = Row(
+              children: <Widget>[
+                Flexible(
+                  child: Text(plan.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium),
+                ),
+                if (plan.highlighted) ...<Widget>[
+                  const SizedBox(width: 8),
+                  const Pill(
+                    label: 'الأوفر',
+                    icon: Icons.local_offer_outlined,
+                    color: Color(0xFF17A98F),
+                  ),
+                ],
+              ],
+            );
+            final Widget note = Text(plan.note,
+                style: theme.textTheme.bodyMedium?.copyWith(fontSize: 11.5));
+            final Widget price = Text(
+              '${plan.price}',
+              style: theme.textTheme.titleLarge?.copyWith(fontSize: 19),
+            );
+            final Widget period = Text('جنيه / ${plan.period}',
+                style: theme.textTheme.bodyMedium?.copyWith(fontSize: 11));
+
+            if (narrow) {
+              return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Row(
                     children: <Widget>[
-                      Text(plan.name, style: theme.textTheme.titleMedium),
-                      if (plan.highlighted) ...<Widget>[
-                        const SizedBox(width: 8),
-                        const Pill(
-                          label: 'الأوفر',
-                          icon: Icons.local_offer_outlined,
-                          color: Color(0xFF17A98F),
-                        ),
-                      ],
+                      radio,
+                      const SizedBox(width: 10),
+                      Expanded(child: nameRow),
                     ],
                   ),
-                  const SizedBox(height: 2),
-                  Text(plan.note,
-                      style:
-                          theme.textTheme.bodyMedium?.copyWith(fontSize: 11.5)),
+                  const SizedBox(height: 4),
+                  note,
+                  const SizedBox(height: 10),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: <Widget>[
+                      price,
+                      const SizedBox(width: 6),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 2),
+                        child: period,
+                      ),
+                    ],
+                  ),
                 ],
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
+              );
+            }
+            return Row(
               children: <Widget>[
-                Text(
-                  '${plan.price}',
-                  style: theme.textTheme.titleLarge?.copyWith(fontSize: 19),
+                radio,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      nameRow,
+                      const SizedBox(height: 2),
+                      note,
+                    ],
+                  ),
                 ),
-                Text('جنيه / ${plan.period}',
-                    style: theme.textTheme.bodyMedium?.copyWith(fontSize: 11)),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: <Widget>[price, period],
+                ),
               ],
-            ),
-          ],
+            );
+          },
         ),
       ),
-    );
+    ) );
   }
 }

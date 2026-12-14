@@ -31,7 +31,10 @@ class ProgressScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
                 sliver: SliverList(
                   delegate: SliverChildListDelegate(<Widget>[
-                    Text('تقدمي', style: theme.textTheme.displaySmall),
+                    Semantics(
+                        header: true,
+                        child:
+                            Text('تقدمي', style: theme.textTheme.displaySmall)),
                     const SizedBox(height: 4),
                     Text('كل أرقامك في مكان واحد',
                         style: theme.textTheme.bodyMedium),
@@ -42,9 +45,10 @@ class ProgressScreen extends StatelessWidget {
                         color: AppTheme.tonal(context, theme.colorScheme.primary),
                         borderRadius: BorderRadius.circular(AppTheme.radius),
                       ),
-                      child: Row(
-                        children: <Widget>[
-                          SizedBox(
+                      child: LayoutBuilder(
+                        builder: (BuildContext context, BoxConstraints c) {
+                          final bool narrow = c.maxWidth < 320;
+                          final Widget ring = SizedBox(
                             width: 92,
                             height: 92,
                             child: Stack(
@@ -65,30 +69,44 @@ class ProgressScreen extends StatelessWidget {
                                 ),
                               ],
                             ),
-                          ),
-                          const SizedBox(width: 18),
-                          Expanded(
-                            child: Column(
+                          );
+                          final Widget copy = Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text('معدل الإنجاز',
+                                  style: theme.textTheme.titleMedium),
+                              const SizedBox(height: 4),
+                              Text(
+                                'خلصت $doneLessons من $totalLessons محاضرة',
+                                style: theme.textTheme.bodyMedium
+                                    ?.copyWith(fontSize: 12.5),
+                              ),
+                              const SizedBox(height: 10),
+                              Pill(
+                                label: 'أفضل أسبوع ليك',
+                                icon: Icons.trending_up_rounded,
+                                color: theme.colorScheme.primary,
+                              ),
+                            ],
+                          );
+                          if (narrow) {
+                            return Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
-                                Text('معدل الإنجاز',
-                                    style: theme.textTheme.titleMedium),
-                                const SizedBox(height: 4),
-                                Text(
-                                  'خلصت $doneLessons من $totalLessons محاضرة',
-                                  style: theme.textTheme.bodyMedium
-                                      ?.copyWith(fontSize: 12.5),
-                                ),
-                                const SizedBox(height: 10),
-                                Pill(
-                                  label: 'أفضل أسبوع ليك',
-                                  icon: Icons.trending_up_rounded,
-                                  color: theme.colorScheme.primary,
-                                ),
+                                Center(child: ring),
+                                const SizedBox(height: 14),
+                                copy,
                               ],
-                            ),
-                          ),
-                        ],
+                            );
+                          }
+                          return Row(
+                            children: <Widget>[
+                              ring,
+                              const SizedBox(width: 18),
+                              Expanded(child: copy),
+                            ],
+                          );
+                        },
                       ),
                     ),
                     const SizedBox(height: 24),

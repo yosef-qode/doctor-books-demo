@@ -47,7 +47,10 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text('المواد', style: theme.textTheme.displaySmall),
+                    Semantics(
+                        header: true,
+                        child:
+                            Text('المواد', style: theme.textTheme.displaySmall)),
                     const SizedBox(height: 4),
                     Text('${all.length} مواد متاحة في اشتراكك',
                         style: theme.textTheme.bodyMedium),
@@ -63,6 +66,7 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
                         suffixIcon: _query.isEmpty
                             ? null
                             : IconButton(
+                                tooltip: 'مسح البحث',
                                 icon: const Icon(Icons.close_rounded, size: 18),
                                 onPressed: () {
                                   _search.clear();
@@ -111,7 +115,7 @@ class SubjectCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    return InkWell(
+    return Semantics(button: true, child: InkWell(
       borderRadius: BorderRadius.circular(AppTheme.radius),
       onTap: () => Navigator.of(context).pushNamed('/subjects/${subject.id}'),
       child: Container(
@@ -141,6 +145,38 @@ class SubjectCard extends StatelessWidget {
                     ],
                   ),
                 ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 14,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: <Widget>[
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Icon(Icons.play_lesson_outlined,
+                        size: 15,
+                        color: theme.colorScheme.onSurface.withOpacity(0.6)),
+                    const SizedBox(width: 5),
+                    Text('${subject.lessons.length} محاضرة',
+                        style:
+                            theme.textTheme.bodyMedium?.copyWith(fontSize: 12)),
+                  ],
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Icon(Icons.schedule_outlined,
+                        size: 15,
+                        color: theme.colorScheme.onSurface.withOpacity(0.6)),
+                    const SizedBox(width: 5),
+                    Text('${subject.totalMinutes ~/ 60} ساعة',
+                        style:
+                            theme.textTheme.bodyMedium?.copyWith(fontSize: 12)),
+                  ],
+                ),
                 if (!subject.unlocked)
                   const Pill(
                     label: 'مقفولة',
@@ -148,26 +184,11 @@ class SubjectCard extends StatelessWidget {
                     color: Color(0xFFFF6B8A),
                   )
                 else
-                  Pill(
-                    label: '${(subject.progress * 100).round()}%',
-                    color: subject.color,
-                  ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: <Widget>[
-                Icon(Icons.play_lesson_outlined,
-                    size: 15, color: theme.colorScheme.onSurface.withOpacity(0.6)),
-                const SizedBox(width: 5),
-                Text('${subject.lessons.length} محاضرة',
-                    style: theme.textTheme.bodyMedium?.copyWith(fontSize: 12)),
-                const SizedBox(width: 14),
-                Icon(Icons.schedule_outlined,
-                    size: 15, color: theme.colorScheme.onSurface.withOpacity(0.6)),
-                const SizedBox(width: 5),
-                Text('${subject.totalMinutes ~/ 60} ساعة',
-                    style: theme.textTheme.bodyMedium?.copyWith(fontSize: 12)),
+                  Text('${(subject.progress * 100).round()}%',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontSize: 12.5,
+                        color: subject.color,
+                      )),
               ],
             ),
             const SizedBox(height: 12),
@@ -182,6 +203,6 @@ class SubjectCard extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ) );
   }
 }

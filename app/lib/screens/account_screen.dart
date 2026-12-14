@@ -17,7 +17,9 @@ class AccountScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
         children: <Widget>[
-          Text('حسابي', style: theme.textTheme.displaySmall),
+          Semantics(
+              header: true,
+              child: Text('حسابي', style: theme.textTheme.displaySmall)),
           const SizedBox(height: 18),
           Container(
             padding: const EdgeInsets.all(18),
@@ -26,9 +28,10 @@ class AccountScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppTheme.radius),
               border: Border.all(color: theme.dividerTheme.color ?? Colors.black12),
             ),
-            child: Row(
-              children: <Widget>[
-                Container(
+            child: LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints constraints) {
+                final bool narrow = constraints.maxWidth < 260;
+                final Widget avatar = Container(
                   width: 58,
                   height: 58,
                   alignment: Alignment.center,
@@ -45,27 +48,48 @@ class AccountScreen extends StatelessWidget {
                       color: theme.colorScheme.onPrimaryContainer,
                     ),
                   ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
+                );
+                final Widget details = Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(student.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 2),
+                    Text(student.email,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium?.copyWith(fontSize: 12)),
+                    Text(student.phone,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textDirection: TextDirection.ltr,
+                        style: theme.textTheme.bodyMedium?.copyWith(fontSize: 12)),
+                  ],
+                );
+                if (narrow) {
+                  return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(student.name, style: theme.textTheme.titleMedium),
-                      const SizedBox(height: 2),
-                      Text(student.email,
-                          style: theme.textTheme.bodyMedium?.copyWith(fontSize: 12)),
-                      Text(student.phone,
-                          textDirection: TextDirection.ltr,
-                          style: theme.textTheme.bodyMedium?.copyWith(fontSize: 12)),
+                      avatar,
+                      const SizedBox(height: 12),
+                      details,
                     ],
-                  ),
-                ),
-              ],
+                  );
+                }
+                return Row(
+                  children: <Widget>[
+                    avatar,
+                    const SizedBox(width: 14),
+                    Expanded(child: details),
+                  ],
+                );
+              },
             ),
           ),
           const SizedBox(height: 14),
-          InkWell(
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              Semantics(button: true, child: InkWell(
             borderRadius: BorderRadius.circular(16),
             onTap: () => Navigator.of(context).pushNamed('/subscription'),
             child: Container(
@@ -98,7 +122,7 @@ class AccountScreen extends StatelessWidget {
                 ],
               ),
             ),
-          ),
+          ) ),
           const SizedBox(height: 22),
           const SectionHeader(title: 'الإعدادات'),
           _Tile(
@@ -226,7 +250,7 @@ class _Tile extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: InkWell(
+      child: Semantics(button: onTap != null, child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Container(
@@ -260,7 +284,7 @@ class _Tile extends StatelessWidget {
             ],
           ),
         ),
-      ),
+      ) ),
     );
   }
 }
