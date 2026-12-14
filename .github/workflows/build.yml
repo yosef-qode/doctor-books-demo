@@ -1,0 +1,105 @@
+name: Build demo (web + APK)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-demo
+  cancel-in-progress: false
+
+jobs:
+  analyze:
+    name: Analyze
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.24.5"
+          channel: stable
+          cache: true
+      - name: flutter analyze
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter analyze
+
+  web:
+    name: Build web and publish to Pages
+    needs: analyze
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.24.5"
+          channel: stable
+          cache: true
+      - name: Build web
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter build web --release --base-href /doctor-books-demo/
+      - name: Publish build to the Pages root
+        run: |
+          set -e
+          # the Pages site is served from the main branch root, so the built app
+          # replaces the previous build there; app/ keeps the source
+          rm -rf index.html flutter.js flutter_bootstrap.js main.dart.js version.json \
+                 manifest.json favicon.png icons canvaskit assets
+          cp -r app/build/web/. .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No build changes to publish."
+            exit 0
+          fi
+          git commit -m "chore: publish web build [skip ci]"
+          git push origin HEAD:main
+
+  apk:
+    name: Build release APK
+    needs: analyze
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.24.5"
+          channel: stable
+          cache: true
+      - name: Generate the Android platform folder
+        run: |
+          flutter create --platforms=android --org com.qode --project-name video_platform_demo /tmp/scaffold
+          cp -r /tmp/scaffold/android ./app/android
+          sed -i 's/android:label="video_platform_demo"/android:label="منصة المحاضرات"/' app/android/app/src/main/AndroidManifest.xml
+      - name: Build APK
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-platform-demo-apk
+          path: app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+      - name: Attach the APK to the demo release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: demo-latest
+          name: "نموذج تجريبي - Phase 0"
+          body: |
+            نسخة تجريبية لواجهة منصة المحاضرات (بيانات وهمية، من غير باك إند).
+            حمّل `app-release.apk` من تحت وسطّبه على الأندرويد.
+          files: app/build/app/outputs/flutter-apk/app-release.apk
+          make_latest: true
